@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Quản Lý Chi Tiêu Cá Nhân</title>
+<link rel="icon" href="assets/logo.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- ============ MÀN HÌNH ĐĂNG NHẬP ============ -->
+<div id="loginScreen" class="auth-screen">
+  <div class="auth-card">
+    <img src="assets/logo.png" alt="NQH" class="auth-logo" />
+    <p class="auth-title">QUẢN LÝ CHI TIÊU CÁ NHÂN</p>
+    <p class="auth-sub">Đăng nhập để tiếp tục</p>
+
+    <div id="loginError" class="auth-error"></div>
+
+    <form id="loginForm">
+      <div class="field">
+        <label>Tên đăng nhập</label>
+        <input type="text" id="loginUsername" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label>Mật khẩu</label>
+        <input type="password" id="loginPassword" autocomplete="current-password" required />
+      </div>
+      <button type="submit" class="btn btn-primary">Đăng nhập</button>
+    </form>
+    <p class="auth-switch">
+      Chưa có tài khoản?
+      <button class="btn-ghost" id="goRegister" type="button">Đăng ký ngay</button>
+    </p>
+  </div>
+</div>
+
+<!-- ============ MÀN HÌNH ĐĂNG KÝ ============ -->
+<div id="registerScreen" class="auth-screen hidden">
+  <div class="auth-card">
+    <img src="assets/logo.png" alt="NQH" class="auth-logo" />
+    <p class="auth-title">TẠO TÀI KHOẢN MỚI</p>
+    <p class="auth-sub">Bắt đầu theo dõi chi tiêu của bạn</p>
+
+    <div id="registerError" class="auth-error"></div>
+
+    <form id="registerForm">
+      <div class="field">
+        <label>Tên hiển thị</label>
+        <input type="text" id="regDisplayName" placeholder="VD: Kai" required />
+      </div>
+      <div class="field">
+        <label>Tên đăng nhập</label>
+        <input type="text" id="regUsername" autocomplete="username" required />
+      </div>
+      <div class="field">
+        <label>Mật khẩu</label>
+        <input type="password" id="regPassword" autocomplete="new-password" required />
+      </div>
+      <button type="submit" class="btn btn-primary">Đăng ký</button>
+    </form>
+    <p class="auth-switch">
+      Đã có tài khoản?
+      <button class="btn-ghost" id="goLogin" type="button">Đăng nhập</button>
+    </p>
+  </div>
+</div>
+
+<!-- ============ MÀN HÌNH CHÀO (WELCOME) ============ -->
+<div id="welcomeScreen" class="welcome-screen hidden">
+  <img src="assets/logo.png" alt="Logo" class="welcome-logo" />
+  <h1 class="welcome-title">QUẢN LÝ CHI TIÊU CÁ NHÂN</h1>
+  <div class="welcome-hint">
+    <span>Vuốt lên hoặc cuộn chuột để tiếp tục</span>
+    <span class="arrow"></span>
+  </div>
+</div>
+
+<!-- ============ ỨNG DỤNG CHÍNH ============ -->
+<div id="appShell" class="app-shell hidden">
+
+  <!-- Sidebar (desktop) -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <img src="assets/logo.png" alt="NQH" />
+      <span>NQH FINANCE</span>
+    </div>
+    <div class="greeting">
+      <div class="hi">Chào,</div>
+      <div class="name" id="sidebarName">Bạn</div>
+    </div>
+    <ul class="nav-list" id="navList">
+      <!-- JS render cac nav-item -->
+    </ul>
+    <button class="logout-btn" id="logoutBtn">⎋ Đăng xuất</button>
+  </aside>
+
+  <!-- Noi dung chinh -->
+  <main class="main-content">
+    <div class="top-mobile-bar">
+      <img src="assets/logo.png" alt="NQH" />
+      <div>
+        <div style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;">Chào,</div>
+        <div style="font-family:var(--font-display);font-weight:700;color:var(--navy);" id="mobileName">Bạn</div>
+      </div>
+      <button class="logout-btn" id="logoutBtnMobile" style="margin:0;">⎋</button>
+    </div>
+
+    <!-- TRANG CHU (DASHBOARD) -->
+    <section class="page active" id="page-home">
+      <div class="page-header">
+        <div>
+          <h1>Trang chủ</h1>
+          <p>Tổng quan tài chính tháng <span id="homeMonthLabel"></span></p>
+        </div>
+        <input type="month" id="homeMonthPicker" />
+      </div>
+
+      <div class="stat-grid">
+        <div class="stat-card income">
+          <div class="label"><span class="dot income"></span>Tổng thu</div>
+          <div class="value" id="statThu">0 đ</div>
+        </div>
+        <div class="stat-card expense">
+          <div class="label"><span class="dot expense"></span>Tổng chi</div>
+          <div class="value" id="statChi">0 đ</div>
+        </div>
+        <div class="stat-card balance">
+          <div class="label"><span class="dot balance"></span>Số dư còn lại</div>
+          <div class="value" id="statBalance">0 đ</div>
+        </div>
+      </div>
+
+      <div class="chart-card">
+        <div class="chart-ring-wrap">
+          <canvas id="ringChart"></canvas>
+        </div>
+        <div class="chart-legend">
+          <div class="legend-row">
+            <div class="left"><span class="dot income"></span>Khoản thu</div>
+            <div class="amt" id="legendThu">0 đ</div>
+          </div>
+          <div class="legend-row">
+            <div class="left"><span class="dot expense"></span>Khoản chi</div>
+            <div class="amt" id="legendChi">0 đ</div>
+          </div>
+          <div class="legend-row">
+            <div class="left"><span class="dot balance"></span>Tỷ lệ chi / thu</div>
+            <div class="amt" id="legendRatio">0%</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KHOAN THU -->
+    <section class="page" id="page-thu">
+      <div class="page-header">
+        <div>
+          <h1>Khoản thu</h1>
+          <p>Ghi lại một khoản tiền bạn vừa nhận được</p>
+        </div>
+      </div>
+      <div class="form-card">
+        <span class="type-pill thu">+ KHOẢN THU</span>
+        <form id="formThu">
+          <div class="form-row-2">
+            <div class="field">
+              <label>Ngày / Tháng / Năm</label>
+              <input type="date" id="thuDate" required />
+            </div>
+            <div class="field">
+              <label>Số tiền</label>
+              <div class="amount-input-wrap">
+                <input type="number" id="thuAmount" min="0" step="1" placeholder="0" required />
+                <span class="amount-suffix">.000đ</span>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Tên khoản thu</label>
+            <input type="text" id="thuName" placeholder="VD: Lương tháng 7" required />
+          </div>
+          <div class="field">
+            <label>Ghi chú (không bắt buộc)</label>
+            <textarea id="thuNote" placeholder="Ghi chú thêm..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" style="background:linear-gradient(135deg,#16a34a,#22c55e);">OK - Lưu khoản thu</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="recent-list">
+        <h3>Khoản thu gần đây</h3>
+        <div class="table-card">
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Ngày</th><th>Tên khoản</th><th>Số tiền</th><th>Ghi chú</th><th></th></tr></thead>
+              <tbody id="thuRecentBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- KHOAN CHI -->
+    <section class="page" id="page-chi">
+      <div class="page-header">
+        <div>
+          <h1>Khoản chi</h1>
+          <p>Ghi lại một khoản tiền bạn vừa chi ra</p>
+        </div>
+      </div>
+      <div class="form-card">
+        <span class="type-pill chi">- KHOẢN CHI</span>
+        <form id="formChi">
+          <div class="form-row-2">
+            <div class="field">
+              <label>Ngày / Tháng / Năm</label>
+              <input type="date" id="chiDate" required />
+            </div>
+            <div class="field">
+              <label>Số tiền</label>
+              <div class="amount-input-wrap">
+                <input type="number" id="chiAmount" min="0" step="1" placeholder="0" required />
+                <span class="amount-suffix">.000đ</span>
+              </div>
+            </div>
+          </div>
+          <div class="field">
+            <label>Tên khoản chi</label>
+            <input type="text" id="chiName" placeholder="VD: Tiền ăn trưa" required />
+          </div>
+          <div class="field">
+            <label>Ghi chú (không bắt buộc)</label>
+            <textarea id="chiNote" placeholder="Ghi chú thêm..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" class="btn btn-primary" style="background:linear-gradient(135deg,#e1123f,#f43f5e);">OK - Lưu khoản chi</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="recent-list">
+        <h3>Khoản chi gần đây</h3>
+        <div class="table-card">
+          <div class="data-table-wrap">
+            <table class="data-table">
+              <thead><tr><th>Ngày</th><th>Tên khoản</th><th>Số tiền</th><th>Ghi chú</th><th></th></tr></thead>
+              <tbody id="chiRecentBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB LUU TRU & THONG KE -->
+    <section class="page" id="page-thongke">
+      <div class="page-header">
+        <div>
+          <h1>Lưu trữ &amp; Thống kê</h1>
+          <p>Toàn bộ khoản thu / chi và số liệu tổng hợp</p>
+        </div>
+        <input type="month" id="statsMonthPicker" />
+      </div>
+
+      <div class="mini-stats">
+        <div class="stat-card income">
+          <div class="label"><span class="dot income"></span>Tổng thu tháng</div>
+          <div class="value" id="tkThu">0 đ</div>
+        </div>
+        <div class="stat-card expense">
+          <div class="label"><span class="dot expense"></span>Tổng chi tháng</div>
+          <div class="value" id="tkChi">0 đ</div>
+        </div>
+        <div class="stat-card balance">
+          <div class="label"><span class="dot balance"></span>Số dư hiện tại</div>
+          <div class="value" id="tkBalance">0 đ</div>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-toolbar"><h3>Danh sách khoản thu</h3></div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Ngày</th><th>Tên khoản</th><th>Số tiền</th><th>Ghi chú</th></tr></thead>
+            <tbody id="tkThuBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-toolbar"><h3>Danh sách khoản chi</h3></div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Ngày</th><th>Tên khoản</th><th>Số tiền</th><th>Ghi chú</th></tr></thead>
+            <tbody id="tkChiBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-toolbar"><h3>Thống kê theo ngày</h3></div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Ngày</th><th>Thu</th><th>Chi</th><th>Chênh lệch</th></tr></thead>
+            <tbody id="tkByDayBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-toolbar"><h3>Thống kê theo tháng</h3></div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Tháng</th><th>Thu</th><th>Chi</th><th>Chênh lệch</th></tr></thead>
+            <tbody id="tkByMonthBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB LICH SU DU LIEU -->
+    <section class="page" id="page-lichsu">
+      <div class="page-header">
+        <div>
+          <h1>Lịch sử dữ liệu</h1>
+          <p>Toàn bộ giao dịch theo thời gian sử dụng</p>
+        </div>
+      </div>
+
+      <div class="table-card">
+        <div class="table-toolbar">
+          <h3>Tất cả giao dịch</h3>
+          <input type="month" id="historyMonthFilter" />
+          <input type="text" id="historySearch" placeholder="Tìm theo tên khoản..." />
+          <button class="btn btn-primary" id="exportCsvBtn" style="width:auto;padding:8px 16px;font-size:0.8rem;">⬇ Xuất CSV</button>
+        </div>
+        <div class="data-table-wrap">
+          <table class="data-table">
+            <thead><tr><th>Ngày</th><th>Loại</th><th>Tên khoản</th><th>Số tiền</th><th>Ghi chú</th><th></th></tr></thead>
+            <tbody id="historyBody"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Bottom nav (mobile) -->
+  <nav class="bottom-nav" id="bottomNav"></nav>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script src="js/icons.js"></script>
+<script src="js/api.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

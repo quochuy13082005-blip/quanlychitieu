@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: quan-ly-chi-tieu-ca-nhan
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    envVars:
+      - key: JWT_SECRET
+        generateValue: true
+      - key: NODE_VERSION
+        value: 20.11.0

@@ -295,7 +295,23 @@ button, input {
   font-size: 1.15rem;
   font-weight: 700;
   margin-top: 2px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
 }
+
+.name-edit-btn {
+  background: rgba(255,255,255,0.1);
+  border: none;
+  color: rgba(255,255,255,0.65);
+  width: 22px;
+  height: 22px;
+  border-radius: 7px;
+  font-size: 0.72rem;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.name-edit-btn:hover { background: rgba(255,255,255,0.2); color: #fff; }
 
 .nav-list {
   list-style: none;

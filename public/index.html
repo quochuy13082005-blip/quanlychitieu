@@ -11,66 +11,8 @@
 </head>
 <body>
 
-<!-- ============ MÀN HÌNH ĐĂNG NHẬP ============ -->
-<div id="loginScreen" class="auth-screen">
-  <div class="auth-card">
-    <img src="assets/logo.png" alt="NQH" class="auth-logo" />
-    <p class="auth-title">QUẢN LÝ CHI TIÊU CÁ NHÂN</p>
-    <p class="auth-sub">Đăng nhập để tiếp tục</p>
-
-    <div id="loginError" class="auth-error"></div>
-
-    <form id="loginForm">
-      <div class="field">
-        <label>Tên đăng nhập</label>
-        <input type="text" id="loginUsername" autocomplete="username" required />
-      </div>
-      <div class="field">
-        <label>Mật khẩu</label>
-        <input type="password" id="loginPassword" autocomplete="current-password" required />
-      </div>
-      <button type="submit" class="btn btn-primary">Đăng nhập</button>
-    </form>
-    <p class="auth-switch">
-      Chưa có tài khoản?
-      <button class="btn-ghost" id="goRegister" type="button">Đăng ký ngay</button>
-    </p>
-  </div>
-</div>
-
-<!-- ============ MÀN HÌNH ĐĂNG KÝ ============ -->
-<div id="registerScreen" class="auth-screen hidden">
-  <div class="auth-card">
-    <img src="assets/logo.png" alt="NQH" class="auth-logo" />
-    <p class="auth-title">TẠO TÀI KHOẢN MỚI</p>
-    <p class="auth-sub">Bắt đầu theo dõi chi tiêu của bạn</p>
-
-    <div id="registerError" class="auth-error"></div>
-
-    <form id="registerForm">
-      <div class="field">
-        <label>Tên hiển thị</label>
-        <input type="text" id="regDisplayName" placeholder="VD: Kai" required />
-      </div>
-      <div class="field">
-        <label>Tên đăng nhập</label>
-        <input type="text" id="regUsername" autocomplete="username" required />
-      </div>
-      <div class="field">
-        <label>Mật khẩu</label>
-        <input type="password" id="regPassword" autocomplete="new-password" required />
-      </div>
-      <button type="submit" class="btn btn-primary">Đăng ký</button>
-    </form>
-    <p class="auth-switch">
-      Đã có tài khoản?
-      <button class="btn-ghost" id="goLogin" type="button">Đăng nhập</button>
-    </p>
-  </div>
-</div>
-
 <!-- ============ MÀN HÌNH CHÀO (WELCOME) ============ -->
-<div id="welcomeScreen" class="welcome-screen hidden">
+<div id="welcomeScreen" class="welcome-screen">
   <img src="assets/logo.png" alt="Logo" class="welcome-logo" />
   <h1 class="welcome-title">QUẢN LÝ CHI TIÊU CÁ NHÂN</h1>
   <div class="welcome-hint">
@@ -90,12 +32,14 @@
     </div>
     <div class="greeting">
       <div class="hi">Chào,</div>
-      <div class="name" id="sidebarName">Bạn</div>
+      <div class="name">
+        <span id="sidebarName">Bạn</span>
+        <button class="name-edit-btn" id="editNameBtn" title="Đổi tên hiển thị">✎</button>
+      </div>
     </div>
     <ul class="nav-list" id="navList">
       <!-- JS render cac nav-item -->
     </ul>
-    <button class="logout-btn" id="logoutBtn">⎋ Đăng xuất</button>
   </aside>
 
   <!-- Noi dung chinh -->
@@ -106,7 +50,7 @@
         <div style="font-size:0.68rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em;">Chào,</div>
         <div style="font-family:var(--font-display);font-weight:700;color:var(--navy);" id="mobileName">Bạn</div>
       </div>
-      <button class="logout-btn" id="logoutBtnMobile" style="margin:0;">⎋</button>
+      <button class="icon-btn" id="editNameBtnMobile" title="Đổi tên hiển thị" style="margin-left:auto;">✎</button>
     </div>
 
     <!-- TRANG CHU (DASHBOARD) -->

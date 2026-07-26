@@ -1,4 +1,5 @@
 // app.js - Toan bo logic frontend cho website Quan ly chi tieu ca nhan
+// (Khong can dang nhap - du lieu luu chung tren backend cho thiet bi/nguoi dung nay)
 
 // ---------- Tien ich ----------
 function formatMoney(n) {
@@ -30,66 +31,30 @@ let ringChartInstance = null;
 let currentPage = 'home';
 
 // =====================================================
-// 1. XU LY MAN HINH DANG NHAP / DANG KY
+// 1. TEN HIEN THI (luu trong trinh duyet, khong can dang nhap)
 // =====================================================
-function showAuthError(elId, msg) {
-  const el = $(elId);
-  el.textContent = msg;
-  el.classList.add('show');
+const NAME_KEY = 'nqh_display_name';
+
+function getDisplayName() {
+  return localStorage.getItem(NAME_KEY) || 'Bạn';
 }
-function hideAuthError(elId) {
-  $(elId).classList.remove('show');
+function setDisplayName(name) {
+  localStorage.setItem(NAME_KEY, name);
+  $('#sidebarName').textContent = name;
+  $('#mobileName').textContent = name;
 }
-
-$('#goRegister').addEventListener('click', () => {
-  $('#loginScreen').classList.add('hidden');
-  $('#registerScreen').classList.remove('hidden');
-});
-$('#goLogin').addEventListener('click', () => {
-  $('#registerScreen').classList.add('hidden');
-  $('#loginScreen').classList.remove('hidden');
-});
-
-$('#loginForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  hideAuthError('#loginError');
-  const username = $('#loginUsername').value.trim();
-  const password = $('#loginPassword').value;
-  try {
-    const data = await Api.login({ username, password });
-    setToken(data.token);
-    setStoredUser(data.user);
-    enterWelcome(data.user);
-  } catch (err) {
-    showAuthError('#loginError', err.message);
-  }
-});
-
-$('#registerForm').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  hideAuthError('#registerError');
-  const displayName = $('#regDisplayName').value.trim();
-  const username = $('#regUsername').value.trim();
-  const password = $('#regPassword').value;
-  try {
-    const data = await Api.register({ username, password, displayName });
-    setToken(data.token);
-    setStoredUser(data.user);
-    enterWelcome(data.user);
-  } catch (err) {
-    showAuthError('#registerError', err.message);
-  }
-});
+function promptDisplayName() {
+  const current = getDisplayName();
+  const next = prompt('Bạn muốn hiển thị tên gì?', current === 'Bạn' ? '' : current);
+  if (next && next.trim()) setDisplayName(next.trim());
+}
 
 // =====================================================
 // 2. MAN HINH CHAO (WELCOME) - vuot len / cuon chuot de vao app
 // =====================================================
-function enterWelcome(user) {
-  $('#loginScreen').classList.add('hidden');
-  $('#registerScreen').classList.add('hidden');
-  $('#welcomeScreen').classList.remove('hidden');
-  $('#sidebarName').textContent = user.displayName;
-  $('#mobileName').textContent = user.displayName;
+function initWelcome() {
+  $('#sidebarName').textContent = getDisplayName();
+  $('#mobileName').textContent = getDisplayName();
 
   let transitioned = false;
   function goToApp() {
@@ -99,12 +64,12 @@ function enterWelcome(user) {
     setTimeout(() => {
       $('#welcomeScreen').classList.add('hidden');
       $('#welcomeScreen').classList.remove('leaving');
-      startApp(user);
+      startApp();
     }, 480);
   }
 
   // Cuon chuot (laptop)
-  const onWheel = (e) => { if (e.deltaY > 0 || e.deltaY < 0) { goToApp(); window.removeEventListener('wheel', onWheel); } };
+  const onWheel = () => { goToApp(); window.removeEventListener('wheel', onWheel); };
   window.addEventListener('wheel', onWheel, { passive: true });
 
   // Vuot len (mobile)
@@ -118,9 +83,8 @@ function enterWelcome(user) {
   window.addEventListener('touchstart', onTouchStart, { passive: true });
   window.addEventListener('touchmove', onTouchMove, { passive: true });
 
-  // Click / bam phim bat ky cung cho qua (tang trai nghiem, tranh ket)
-  const onClick = () => goToApp();
-  $('#welcomeScreen').addEventListener('click', onClick);
+  // Bam bat ky cho qua nhanh (tranh nguoi dung bi ket man hinh chao)
+  $('#welcomeScreen').addEventListener('click', goToApp);
 }
 
 // =====================================================
@@ -153,12 +117,12 @@ function navigateTo(pageKey) {
   if (pageKey === 'lichsu') loadLichSu();
 }
 
-function startApp(user) {
+function startApp() {
   $('#appShell').classList.remove('hidden');
   renderNav();
 
-  $('#logoutBtn').addEventListener('click', logout);
-  $('#logoutBtnMobile').addEventListener('click', logout);
+  $('#editNameBtn').addEventListener('click', promptDisplayName);
+  $('#editNameBtnMobile').addEventListener('click', promptDisplayName);
 
   // Gan gia tri mac dinh cho cac o ngay + thang
   $('#thuDate').value = todayStr();
@@ -176,11 +140,6 @@ function startApp(user) {
   $('#formChi').addEventListener('submit', (e) => handleTransactionSubmit(e, 'chi'));
 
   navigateTo('home');
-}
-
-function logout() {
-  clearToken();
-  location.reload();
 }
 
 // =====================================================
@@ -319,8 +278,8 @@ async function loadThongKe(month) {
     $('#tkChi').textContent = formatMoney(statsData.totalChi);
     $('#tkBalance').textContent = formatMoney(statsData.balance);
 
-    renderSimpleTable('#tkThuBody', thuData.transactions, 'thu-list');
-    renderSimpleTable('#tkChiBody', chiData.transactions, 'chi-list');
+    renderSimpleTable('#tkThuBody', thuData.transactions);
+    renderSimpleTable('#tkChiBody', chiData.transactions);
 
     // Thong ke theo ngay (trong thang dang chon)
     const days = Object.keys(statsData.byDay).sort((a, b) => (a < b ? 1 : -1));
@@ -342,7 +301,7 @@ async function loadThongKe(month) {
   }
 }
 
-function renderSimpleTable(sel, list, keyPrefix) {
+function renderSimpleTable(sel, list) {
   const body = $(sel);
   if (!list.length) {
     body.innerHTML = `<tr><td colspan="4"><div class="empty-state">Không có dữ liệu.</div></td></tr>`;
@@ -415,34 +374,6 @@ function exportHistoryCsv() {
 }
 
 // =====================================================
-// 8. KHOI TAO KHI TAI TRANG (kiem tra dang nhap san co)
+// 8. KHOI TAO KHI TAI TRANG
 // =====================================================
-(async function init() {
-  const token = getToken();
-  if (!token) return; // giu man hinh dang nhap mac dinh
-  try {
-    const { user } = await Api.me();
-    setStoredUser(user);
-    $('#loginScreen').classList.add('hidden');
-    $('#appShell').classList.remove('hidden');
-    $('#sidebarName').textContent = user.displayName;
-    $('#mobileName').textContent = user.displayName;
-    renderNav();
-    $('#logoutBtn').addEventListener('click', logout);
-    $('#logoutBtnMobile').addEventListener('click', logout);
-    $('#thuDate').value = todayStr();
-    $('#chiDate').value = todayStr();
-    $('#homeMonthPicker').value = currentMonthStr();
-    $('#statsMonthPicker').value = currentMonthStr();
-    $('#homeMonthPicker').addEventListener('change', (e) => loadDashboard(e.target.value));
-    $('#statsMonthPicker').addEventListener('change', (e) => loadThongKe(e.target.value));
-    $('#historyMonthFilter').addEventListener('change', loadLichSu);
-    $('#historySearch').addEventListener('input', loadLichSu);
-    $('#exportCsvBtn').addEventListener('click', exportHistoryCsv);
-    $('#formThu').addEventListener('submit', (e) => handleTransactionSubmit(e, 'thu'));
-    $('#formChi').addEventListener('submit', (e) => handleTransactionSubmit(e, 'chi'));
-    navigateTo('home');
-  } catch (err) {
-    clearToken(); // token het han / khong hop le
-  }
-})();
+initWelcome();
